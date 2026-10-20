@@ -1,0 +1,25 @@
+[project]
+name = "documind-ai"
+version = "1.0.0"
+description = "RAG document question-answering platform with grounded answers and citations"
+requires-python = ">=3.10"
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "sqlalchemy>=2",
+  "pydantic",
+  "pydantic-settings",
+  "pyjwt",
+  "passlib[bcrypt]",
+  "python-multipart",
+  "alembic",
+  "pypdf",
+  "python-docx",
+  "numpy",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["app/tests"]

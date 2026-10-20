@@ -1,0 +1,58 @@
+{
+  "documents": [
+    {
+      "name": "science-report",
+      "ext": "txt",
+      "content": "Aurora Borealis Observation Program\n\nExecutive summary.\nThe Aurora Borealis Observation Program ran from January 2023 to June 2024 and covered twelve observation stations across northern Iceland. The program recorded 14,320 aurora events in total. The peak month was February 2023 with 2,410 recorded events.\n\nFunding.\nThe program was funded with a budget of 1.8 million euros, of which 620,000 euros came from the Nordic Science Council and the remainder from private partners.\n\nInstrumentation.\nEach station used a calibrated all-sky camera capturing images at 12 frames per second, plus a magnetometer sampling at one hertz.\n\nKey findings.\nStatistical analysis showed that aurora frequency correlates strongly with the planetary Kp index, with a correlation coefficient of 0.91. The team recommended expanding the network by four stations in 2025 if funding is renewed.\n\nContact.\nThe principal investigator is Dr. Elisa Lindqvist."
+    },
+    {
+      "name": "hr-handbook",
+      "ext": "md",
+      "content": "# Northwind Consulting Employee Handbook\n\n# Remote Work Policy\n\nEmployees may work remotely up to three days per week, subject to manager approval. Remote workdays must be logged in the scheduling system before 09:00 on the working day.\n\n# Vacation Policy\n\nFull-time employees receive 25 vacation days per year. Up to 5 unused days may be carried into the next year; unused days beyond 5 are forfeited on January 31.\n\n# Expense Reimbursement\n\nExpense reports must be submitted within 30 days of purchase. Receipts over 75 euros require itemized documentation.\n\n# Security Policy\n\nEmployees must enable two-factor authentication on all corporate systems. Lost devices must be reported to IT within 24 hours."
+    }
+  ],
+  "cases": [
+    {
+      "question": "How many aurora events were recorded in total?",
+      "documents": ["science-report"],
+      "expected_facts": ["14,320"],
+      "relevant_chunk_ids": [],
+      "answerable": true
+    },
+    {
+      "question": "How much funding did the Aurora program receive?",
+      "documents": ["science-report"],
+      "expected_facts": ["1.8 million euros"],
+      "relevant_chunk_ids": [],
+      "answerable": true
+    },
+    {
+      "question": "How many vacation days do full-time employees receive?",
+      "documents": ["hr-handbook"],
+      "expected_facts": ["25 vacation days"],
+      "relevant_chunk_ids": [],
+      "answerable": true
+    },
+    {
+      "question": "How many days per week can employees work remotely?",
+      "documents": ["hr-handbook"],
+      "expected_facts": ["three days"],
+      "relevant_chunk_ids": [],
+      "answerable": true
+    },
+    {
+      "question": "What is the company's annual revenue?",
+      "documents": ["science-report", "hr-handbook"],
+      "expected_facts": [],
+      "relevant_chunk_ids": [],
+      "answerable": false
+    },
+    {
+      "question": "What is the deadline for reporting a lost device?",
+      "documents": ["hr-handbook"],
+      "expected_facts": ["24 hours"],
+      "relevant_chunk_ids": [],
+      "answerable": true
+    }
+  ]
+}

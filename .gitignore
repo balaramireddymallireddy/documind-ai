@@ -1,0 +1,9 @@
+.env
+backend/.env
+backend/app/storage/
+backend/test_documind.db
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+*.pyc
+.venv/

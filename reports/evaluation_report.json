@@ -1,0 +1,70 @@
+{
+  "run_id": "8eda4e6b1d8e4ac28e3ab18c93c26056",
+  "created_at": "2026-10-20T12:06:50.408670+00:00",
+  "embedder": "mock",
+  "retriever_mode": "hybrid",
+  "cases": 6,
+  "metrics": {
+    "retrieval": {
+      "recall_at_k": 1.0,
+      "mrr": 0.0,
+      "top_k": 6,
+      "avg_chunks_retrieved": 4.166666666666667
+    },
+    "answer": {
+      "expected_fact_hit_rate": 1.0,
+      "unanswerable_refusal_rate": 1,
+      "citation_validity_rate": 1.0,
+      "note": "Fact hit rate is a deterministic string-match signal, not proof of factual correctness."
+    },
+    "cases": [
+      {
+        "question": "How many aurora events were recorded in total?",
+        "answer": "The program recorded 14,320 aurora events in total.",
+        "evidence_sufficient": true,
+        "retrieval_time_ms": 26,
+        "total_ms": 6
+      },
+      {
+        "question": "How much funding did the Aurora program receive?",
+        "answer": "The Aurora Borealis Observation Program ran from January 2023 to June 2024 and covered twelve observation stations across northern Iceland.",
+        "evidence_sufficient": true,
+        "retrieval_time_ms": 7,
+        "total_ms": 5
+      },
+      {
+        "question": "How many vacation days do full-time employees receive?",
+        "answer": "# Vacation Policy\n\nFull-time employees receive 25 vacation days per year.",
+        "evidence_sufficient": true,
+        "retrieval_time_ms": 10,
+        "total_ms": 12
+      },
+      {
+        "question": "How many days per week can employees work remotely?",
+        "answer": "# Remote Work Policy\n\nEmployees may work remotely up to three days per week, subject to manager approval.",
+        "evidence_sufficient": true,
+        "retrieval_time_ms": 11,
+        "total_ms": 6
+      },
+      {
+        "question": "What is the company's annual revenue?",
+        "answer": "The available excerpts do not contain enough information to answer \"What is the company's annual revenue?\".",
+        "evidence_sufficient": false,
+        "retrieval_time_ms": 10,
+        "total_ms": 9
+      },
+      {
+        "question": "What is the deadline for reporting a lost device?",
+        "answer": "Lost devices must be reported to IT within 24 hours.",
+        "evidence_sufficient": true,
+        "retrieval_time_ms": 6,
+        "total_ms": 6
+      }
+    ]
+  },
+  "avg_latency_ms": 7.3333,
+  "environment": {
+    "embedding_provider": "mock",
+    "llm_provider": "mock"
+  }
+}
