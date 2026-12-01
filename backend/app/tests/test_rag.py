@@ -45,6 +45,17 @@ def test_cross_user_conversation_denied(client, authed):
     assert client.delete(f"/api/v1/conversations/{conv_id}", headers=oh).status_code == 404
 
 
+def _sse_payload(text: str, event: str) -> dict:
+    import json
+
+    for block in text.split("\n\n"):
+        if f"event: {event}" not in block:
+            continue
+        data = next(line for line in block.split("\n") if line.startswith("data:"))
+        return json.loads(data[len("data:"):])
+    raise AssertionError(f"missing SSE event {event}")
+
+
 def test_streaming_chat_with_citation_validation(client, authed):
     doc_id, _ = _up(client, authed, b"# Space facts\n\nMars has two moons, Phobos and Deimos. " * 10)
     r = client.post("/api/v1/chat", json={"question": "how many moons does Mars have?", "document_ids": [doc_id], "stream": True}, headers=authed["headers"])
@@ -52,6 +63,18 @@ def test_streaming_chat_with_citation_validation(client, authed):
     text = r.text
     assert "event: metadata" in text and "event: done" in text
     assert "moon" in text.lower()
+
+    # The streamed answer must be persisted, and the done event must carry the
+    # assistant message id so the UI can offer feedback/retry controls.
+    done = _sse_payload(text, "done")
+    assert done.get("message_id")
+    conv_id = _sse_payload(text, "metadata")["conversation_id"]
+    msgs = client.get(f"/api/v1/conversations/{conv_id}/messages", headers=authed["headers"]).json()
+    assert len(msgs) == 2
+    assert msgs[1]["id"] == done["message_id"]
+    assert msgs[1]["role"] == "assistant"
+    assert msgs[1]["content"] == done["answer"]
+    assert msgs[1]["citations"] == done["citations"]
 
 
 def _up(client, headers, content, name="doc.md"):

@@ -6,6 +6,13 @@ def test_test_database_is_temporary_and_isolated():
     from app.core.config import get_settings
 
     url = get_settings().database_url
+    external = os.environ.get("DOCUMIND_TEST_DATABASE_URL", "").strip()
+    if external:
+        # Migration runs opt into a disposable PostgreSQL database explicitly;
+        # it still must never be the development database.
+        assert url == external
+        assert "app/storage/documind.db" not in url
+        return
     # A fresh temp DB per run, from the conftest-prefixed temp dir.
     assert "documind-tests-" in url
     assert url.endswith("documind-test.db")

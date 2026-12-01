@@ -3,7 +3,7 @@ services:
     image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: documind
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-production}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: documind
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -18,15 +18,17 @@ services:
     build: ./backend
     env_file: .env
     environment:
-      DATABASE_URL: postgresql+psycopg://documind:${POSTGRES_PASSWORD:-change-me-in-production}@db:5432/documind
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://documind:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/documind
       STORAGE_DIR: /data/uploads
     volumes:
       - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
+    # Keep the API off the public interface; nginx is the only entrypoint.
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     restart: unless-stopped
 
   frontend:

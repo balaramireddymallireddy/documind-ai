@@ -4,7 +4,9 @@ import { Card, PageHeader } from "../components/ui";
 import type { ModelStatus } from "../lib/types";
 
 export default function Settings() {
-  const { data: models } = useQuery({ queryKey: ["models"], queryFn: () => api.get<{ models: ModelStatus }>("/api/v1/dashboard").then((d) => d.models) });
+  // Separate key from the ModelSelector's ["models"]: that cache holds the
+  // OpenCode catalogue, while this is the dashboard provider-status payload.
+  const { data: models } = useQuery({ queryKey: ["dashboard", "model-status"], queryFn: () => api.get<{ models: ModelStatus }>("/api/v1/dashboard").then((d) => d.models) });
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => api.get<{ id: string; email: string; display_name: string }>("/api/v1/auth/me") });
 
   return (

@@ -31,6 +31,25 @@ def test_login_generic_failure(client):
     assert wrong_pw.status_code == wrong_email.status_code == 401
 
 
+def test_register_audit_event_is_linked_to_the_user(client):
+    from app.db.session import get_session_factory
+    from app.models.models import AuditEvent
+
+    r = client.post("/api/v1/auth/register", json={"email": "audit-link@example.com", "password": "Password123"})
+    assert r.status_code == 201
+    uid = r.json()["user"]["id"]
+    db = get_session_factory()()
+    try:
+        event = (
+            db.query(AuditEvent)
+            .filter(AuditEvent.user_id == uid, AuditEvent.event == "register")
+            .one_or_none()
+        )
+    finally:
+        db.close()
+    assert event is not None, "register audit event must carry the new user's id"
+
+
 def test_private_requires_auth(client):
     for path in ["/api/v1/documents", "/api/v1/collections", "/api/v1/conversations", "/api/v1/dashboard"]:
         assert client.get(path).status_code == 401, path

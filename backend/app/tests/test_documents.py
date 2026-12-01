@@ -97,3 +97,61 @@ def _wait(client, headers, doc_id, timeout=15):
             return r.json()
         time.sleep(0.3)
     raise AssertionError("indexing timed out")
+
+
+def test_real_docx_text_is_extracted_and_indexed(client, authed):
+    import io
+
+    from docx import Document as DocxDocument
+
+    doc = DocxDocument()
+    doc.add_heading("Remote policy", level=1)
+    doc.add_paragraph("Employees may work remotely up to three days per week. " * 8)
+    buf = io.BytesIO()
+    doc.save(buf)
+    r = client.post(
+        "/api/v1/documents",
+        files={"file": ("policy.docx", buf.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
+        headers=authed["headers"],
+    )
+    assert r.status_code == 201, r.text
+    st = _wait(client, authed, r.json()["id"])
+    assert st["status"] == "indexed"
+    assert st["chunk_count"] > 0
+
+
+def test_non_utf8_text_fails_with_safe_message(client, authed):
+    r = client.post(
+        "/api/v1/documents",
+        files={"file": ("legacy.txt", b"\xff\xfe" + b"\x00" * 32, "text/plain")},
+        headers=authed["headers"],
+    )
+    assert r.status_code == 201
+    st = _wait(client, authed, r.json()["id"])
+    assert st["status"] == "failed"
+    assert "utf-8" in st["error"].lower()
+
+
+def test_malformed_docx_fails_without_crashing(client, authed):
+    r = client.post(
+        "/api/v1/documents",
+        files={"file": ("broken.docx", b"PK\x03\x04" + b"garbage" * 20, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
+        headers=authed["headers"],
+    )
+    assert r.status_code == 201
+    st = _wait(client, authed, r.json()["id"])
+    assert st["status"] == "failed"
+    assert st["error"]
+
+
+def test_configured_extension_allow_list_is_enforced(client, authed, monkeypatch):
+    from app.core.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "allowed_extensions", ["txt"])
+    r = client.post(
+        "/api/v1/documents",
+        files={"file": ("notes.md", b"# Notes\n\nSome text.", "text/markdown")},
+        headers=authed["headers"],
+    )
+    assert r.status_code == 400
+    assert "Unsupported file type" in r.json()["detail"]

@@ -7,6 +7,7 @@ dependencies = [
   "fastapi",
   "uvicorn[standard]",
   "sqlalchemy>=2",
+  "psycopg[binary]",
   "pydantic",
   "pydantic-settings",
   "pyjwt",
@@ -20,6 +21,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest", "httpx", "ruff"]
+# Local open-source embeddings. Optional and lazy: the base install and the test
+# suite never import torch or download model weights.
+embeddings = ["sentence-transformers>=3.0,<6"]
 
 [tool.pytest.ini_options]
 testpaths = ["app/tests"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

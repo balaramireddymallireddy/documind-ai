@@ -72,12 +72,31 @@ export default function Dashboard() {
       <div className="mt-6">
         <Card className="p-5">
           <h2 className="font-semibold">Model configuration</h2>
-          <div className="mt-3 grid gap-3 text-sm md:grid-cols-2">
+          <div className="mt-3 grid gap-3 text-sm md:grid-cols-3">
             <div className="rounded-lg bg-ink-50 p-3"><span className="font-medium">LLM:</span> {d.models.llm.mode}</div>
             <div className="rounded-lg bg-ink-50 p-3"><span className="font-medium">Embeddings:</span> {d.models.embedding.mode} ({d.models.embedding.dimensions}d)</div>
+            <div className="rounded-lg bg-ink-50 p-3">
+              <span className="font-medium">Index:</span>{" "}
+              {d.embeddings
+                ? `${d.embeddings.corpus.documents_current} current / ${d.embeddings.corpus.documents_needing_reindex} need re-index / ${d.embeddings.corpus.documents_missing} missing vectors`
+                : "unknown"}
+            </div>
           </div>
+          {d.embeddings && (
+            <p className="mt-3 break-words text-xs text-ink-400">
+              <span className="font-medium">Active vector space:</span>{" "}
+              <span className="font-mono">{d.embeddings.identity.label}</span>
+            </p>
+          )}
         </Card>
       </div>
+
+      {d.embeddings && !d.embeddings.ready && (
+        <div role="status" className="mt-4 flex items-start gap-2 rounded-lg bg-orange-50 px-3 py-2 text-sm text-orange-800">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+          <span>{d.embeddings.reasons.join(" ")}</span>
+        </div>
+      )}
     </div>
   );
 }

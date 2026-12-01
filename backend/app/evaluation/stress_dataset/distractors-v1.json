@@ -1,0 +1,71 @@
+{
+  "dataset_id": "distractors-v1",
+  "description": "Synthetic distractor documents for retrieval evaluation. They are indexed alongside stress-v1 but no case labels reference them: near-duplicates, superseded versions, tables and lexically similar but irrelevant prose. Never used to inflate a score; they can only make retrieval harder.",
+  "documents": [
+    {
+      "name": "atlas-budget-memo-archive",
+      "ext": "md",
+      "content": "# Atlas programme budget memo (superseded 2023)\n\nArchived planning memo. The Atlas programme budget was 1.8 million SEK in the 2023 planning round, later superseded by the 2024 budget memo. Regional travel was capped at 90,000 SEK and the external audit line was 40,000 SEK.\n\nThis document is retained for audit history only. Do not cite these figures for the current programme year."
+    },
+    {
+      "name": "atlas-budget-memo-draft",
+      "ext": "md",
+      "content": "# Atlas programme budget memo - DRAFT\n\nDraft circulated for comment. Proposed total: 2.4 million SEK. Proposed regional travel: 120,000 SEK. Proposed audit: 45,000 SEK. Numbers are subject to change and were not approved.\n\nThe approved memo replaces this draft; the draft remains in the repository because document retention rules require it."
+    },
+    {
+      "name": "atlas-regional-appendix",
+      "ext": "md",
+      "content": "# Atlas regional appendix\n\nRegional coordination notes for the Atlas programme. The appendix lists meeting cadence, regional contacts and room bookings. It contains no financial figures.\n\nRegions mentioned: North, South, East, West. Coordination meetings alternate between the regions every second Thursday."
+    },
+    {
+      "name": "helios-report-errata",
+      "ext": "md",
+      "content": "# Helios report errata\n\nErrata for an earlier printing of the Helios report. Two table captions were swapped and one figure axis label was incorrect. The errata does not restate the report's findings or its recommendations.\n\nReaders should consult the corrected Helios report for all substantive statements."
+    },
+    {
+      "name": "helios-notes-2",
+      "ext": "txt",
+      "content": "Helios follow-up notes\n\nThese notes record scheduling for the Helios workshop: room, catering and attendee count. They mention the report only to say that copies were printed. No findings, measurements or recommendations are repeated here.\n\nThe workshop runs for one afternoon and ends with an open discussion."
+    },
+    {
+      "name": "onboarding-handbook-2022",
+      "ext": "md",
+      "content": "# Onboarding handbook (2022 edition)\n\nOlder edition kept for reference. It describes the former onboarding schedule, a retired buddy programme and the previous security training vendor. The current onboarding handbook replaces every section in this edition.\n\nEmployees who joined before the change may still recognise the old checklist."
+    },
+    {
+      "name": "facilities-bulletin-annex",
+      "ext": "md",
+      "content": "# Facilities bulletin annex\n\nAnnex to the facilities bulletin. Contains a table of room capacities and a list of furniture deliveries.\n\n| Room | Capacity |\n|---|---|\n| North | 12 |\n| South | 8 |\n| East | 20 |\n\nNo access rules, badges or safety procedures are described in this annex."
+    },
+    {
+      "name": "camp-allowances-old",
+      "ext": "md",
+      "content": "# Camp allowances (historical)\n\nHistorical allowance table from an earlier season. Daily allowance was 180 SEK and the travel supplement was 75 SEK. These values were replaced and must not be used for current claims.\n\nThe table is retained only so payroll can answer questions about past reimbursements."
+    },
+    {
+      "name": "grants-register-supplement",
+      "ext": "md",
+      "content": "# Grants register supplement\n\nSupplement listing administrative contacts for the grants register. It records who approves extensions and where signed forms are filed. It deliberately omits grant amounts, project names and decision dates.\n\nQuestions about a specific grant should be directed to the register owner."
+    },
+    {
+      "name": "security-notice-archive",
+      "ext": "md",
+      "content": "# Security notice archive\n\nArchived security notices from previous years. Topics include visitor sign-in, lost badges and parking permits. Current security instructions are published separately.\n\nThis archive is provided for awareness training only and is reviewed annually."
+    },
+    {
+      "name": "atlas-programme-overview-brochure",
+      "ext": "md",
+      "content": "# Atlas programme overview brochure\n\nPublic brochure describing the Atlas programme in general terms. It explains the programme's purpose, partner organisations and regional offices, using broad language rather than exact figures.\n\nThe brochure intentionally avoids budget numbers, staffing counts and delivery dates."
+    },
+    {
+      "name": "facilities-noise-log",
+      "ext": "txt",
+      "content": "Facilities noise log\n\nWeekly log of noise complaints and maintenance visits. Entries mention the east corridor, the loading bay and a broken ventilation fan. Each entry records a date and a short description.\n\nThis log is unrelated to document access, onboarding or travel allowances."
+    },
+    {
+      "name": "helios-methods-appendix",
+      "ext": "md",
+      "content": "# Helios methods appendix\n\nTechnical appendix describing sampling equipment, calibration intervals and data-cleaning steps. It lists instrument identifiers and software versions.\n\nThe appendix does not include the report's conclusions, its cost figures or its recommendations."
+    }
+  ]
+}

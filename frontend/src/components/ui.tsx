@@ -32,6 +32,13 @@ export const StatusPill = ({ status }: { status: string }) => {
     processing: "bg-amber-50 text-amber-700",
     uploaded: "bg-sky-50 text-sky-700",
     failed: "bg-red-50 text-red-700",
+    // "stale": indexed with a different embedding model - needs a re-index.
+    stale: "bg-orange-50 text-orange-700",
+    queued: "bg-sky-50 text-sky-700",
+    reindexing: "bg-violet-50 text-violet-700",
+    // "missing": marked indexed, but no vectors are stored (needs reprocess).
+    missing: "bg-red-50 text-red-700",
+    current: "bg-emerald-50 text-emerald-700",
   };
   return <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${map[status] ?? "bg-ink-100 text-ink-600"}`}>{status}</span>;
 };

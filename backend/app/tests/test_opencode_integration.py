@@ -4,12 +4,21 @@ All generation and discovery happens against a fake client (no network);
 a tiny embedded fake catalogue matches the real shapes returned by the
 installed OpenCode server (GET /config/provider(s) style).
 """
+import io
+import json
+import urllib.error
+import urllib.request
+
 import pytest
 
 from app.core.config import get_settings
-from app.rag.pipeline import Passage, generate_grounded, resolve_auto, validate_citations
+from app.rag.pipeline import (
+    Passage,
+    generate_grounded,
+    resolve_auto,
+    validate_citations,
+)
 from app.services import opencode as oc
-
 
 CATALOG = [
     oc.ModelInfo(id="glm-5.3-flash-free", provider_id="opencode", name="GLM 5.3 Flash (Free)", pricing="free"),
@@ -108,6 +117,27 @@ def test_connection_failure_sanitized():
     assert "reachable" in str(ei.value)
 
 
+def test_generate_uses_documented_session_endpoints():
+    client = oc.OpenCodeClient("http://127.0.0.1:39999")
+    calls = []
+
+    def fake_request(method, path, payload=None):
+        calls.append((method, path, payload))
+        if method == "POST" and path == "/session":
+            return {"id": "sess-1"}
+        if method == "POST" and path == "/session/sess-1/message":
+            return {"info": {"finish": "stop"}, "parts": [{"type": "text", "text": "grounded"}]}
+        return {}
+
+    client._request = fake_request
+    result = client.generate("provider-1", "model-1", "system", "question")
+    assert result.text == "grounded"
+    assert calls[0][:2] == ("POST", "/session")
+    assert calls[1][:2] == ("POST", "/session/sess-1/message")
+    assert calls[2][:2] == ("DELETE", "/session/sess-1")
+    assert calls[1][2]["model"] == {"providerID": "provider-1", "modelID": "model-1"}
+
+
 def test_empty_catalogue_handled(ai_settings):
     class Empty(FakeClient):
         def list_models(self, fresh=False, cache_seconds=30):
@@ -172,6 +202,17 @@ def test_ai_refusal_passes_through_as_insufficient(ai_settings):
     assert not sufficient
 
 
+def test_ai_refusal_with_leading_whitespace_is_respected_not_replaced(ai_settings):
+    passages = make_passages()
+    FakeClient.gen_text = "  ANSWER_INSUFFICIENT_EVIDENCE: The passages do not say."
+    raw, res = generate_grounded(passages, "What is the shrimp population?", None, model_pref="beam-free")
+    assert _class(res) == "ai"
+    citations, sufficient, clean = validate_citations(raw, passages)
+    assert sufficient is False
+    assert citations == []
+    assert "ANSWER_INSUFFICIENT" not in clean
+
+
 def test_deterministic_mode_never_opens_opencode(ai_settings):
     passages = make_passages()
     raw, res = generate_grounded(passages, "What is the fee?", None, model_pref="deterministic")
@@ -211,3 +252,88 @@ def test_allowed_list_confines_selection(ai_settings):
     assert "not in the available catalogue" in res.generation_notice
     best = resolve_auto(CATALOG, "", ["beam-free"])
     assert best == "beam-free"
+
+
+# ------------------------------------------------------- transport failures
+
+class _FakeResponse:
+    def __init__(self, body: bytes):
+        self._body = body
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+
+def test_client_timeout_is_sanitized_as_unreachable(monkeypatch):
+    def timeout(*_a, **_kw):
+        raise TimeoutError("timed out after 1s")
+
+    monkeypatch.setattr(urllib.request, "urlopen", timeout)
+    client = oc.OpenCodeClient("http://127.0.0.1:39999", timeout=1)
+    with pytest.raises(oc.OpenCodeError) as exc:
+        client.list_models(fresh=True)
+    assert "reachable" in str(exc.value)
+
+
+def test_client_malformed_json_is_reported_without_leaking_the_body(monkeypatch):
+    monkeypatch.setattr(
+        urllib.request, "urlopen", lambda *_a, **_kw: _FakeResponse(b'{"providers": [oops')
+    )
+    client = oc.OpenCodeClient("http://127.0.0.1:39999")
+    with pytest.raises(oc.OpenCodeError) as exc:
+        client.list_models(fresh=True)
+    assert "malformed" in str(exc.value)
+    assert "oops" not in str(exc.value)
+
+
+def test_client_http_error_is_classified_and_does_not_echo_the_body(monkeypatch):
+    def rate_limited(*_a, **_kw):
+        raise urllib.error.HTTPError(
+            "http://127.0.0.1:39999/config/providers", 429, "Too Many Requests",
+            {}, io.BytesIO(b'{"api_key": "sk-secret-value"}'),
+        )
+
+    monkeypatch.setattr(urllib.request, "urlopen", rate_limited)
+    client = oc.OpenCodeClient("http://127.0.0.1:39999")
+    with pytest.raises(oc.OpenCodeError) as exc:
+        client.list_models(fresh=True)
+    message = str(exc.value)
+    assert "429" in message and "rate limited" in message
+    assert "sk-secret-value" not in message
+
+
+def test_models_endpoint_lists_catalogue_without_secrets(client, authed, monkeypatch):
+    import app.api.v1.models as models_api
+
+    monkeypatch.setattr(models_api, "OpenCodeClient", FakeClient)
+    monkeypatch.setattr(get_settings(), "llm_provider", "opencode")
+
+    body = client.get("/api/v1/models", headers=authed["headers"]).json()
+    assert body["available"] is True
+    assert body["generation_provider"] == "opencode"
+    assert {m["id"] for m in body["models"]} == {m.id for m in CATALOG}
+    assert "glm-5.3-flash-free" in body["free_models"]
+    assert "big-pickle" not in body["free_models"]
+    assert "pro-max-1" not in body["free_models"]
+    assert "api_key" not in json.dumps(body).lower()
+
+
+def test_models_endpoint_reports_unavailable_catalogue_safely(client, authed, monkeypatch):
+    import app.api.v1.models as models_api
+
+    FakeClient.list_error = oc.OpenCodeError("OpenCode is not reachable")
+    monkeypatch.setattr(models_api, "OpenCodeClient", FakeClient)
+    monkeypatch.setattr(get_settings(), "llm_provider", "opencode")
+    try:
+        body = client.get("/api/v1/models", headers=authed["headers"]).json()
+    finally:
+        FakeClient.list_error = None
+    assert body["available"] is False
+    assert body["models"] == []
+    assert "reachable" in body["error"]

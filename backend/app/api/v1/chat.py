@@ -1,5 +1,6 @@
 import asyncio
 import json
+import time
 from typing import AsyncGenerator
 
 from fastapi import APIRouter, Depends, Request
@@ -10,9 +11,9 @@ from app.api.deps import check_rate_limit, get_current_user, get_owned_collectio
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.models.models import Conversation, Message, User
-from app.rag.pipeline import answer_question, generate_grounded
-from app.rag.providers import ProviderError, chat_completion
-from app.rag.pipeline import SYSTEM_PROMPT, build_context, build_passages, validate_citations
+from app.rag.pipeline import answer_question, generate_grounded, no_evidence_answer
+from app.rag.providers import ProviderError
+from app.rag.pipeline import build_passages, validate_citations
 from app.schemas.schemas import ChatIn, ConversationIn, ConversationOut, MessageOut
 
 router = APIRouter(tags=["chat"])
@@ -128,6 +129,7 @@ async def _stream_chat(db: DBSession, conv: Conversation, user: User, payload: C
     def fmt(event: str, data: dict) -> str:
         return f"event: {event}\ndata: {json.dumps(data)}\n\n"
 
+    t0 = time.monotonic()
     try:
         s = get_settings()
         history = [{"role": m.role, "content": m.content} for m in conv.messages]
@@ -145,16 +147,22 @@ async def _stream_chat(db: DBSession, conv: Conversation, user: User, payload: C
             "sufficient": bool(passages),
         })
         if not passages:
-            yield fmt("done", {"answer": "Confidence: insufficient evidence.", "evidence_sufficient": False})
+            empty = await asyncio.to_thread(
+                no_evidence_answer, db, user.id, payload.collection_ids or None,
+                payload.document_ids or None, s.retrieval_mode, t0,
+            )
+            yield fmt("done", {"answer": empty.answer, "evidence_sufficient": False,
+                               "citations": [], "generation_mode": "deterministic",
+                               "generation_notice": ""})
             db.add(Message(conversation_id=conv.id, role="user", content=payload.question))
             db.add(Message(
                 conversation_id=conv.id, role="assistant",
-                content="Confidence: insufficient evidence.", evidence_sufficient=False,
+                content=empty.answer, evidence_sufficient=False,
+                retrieval_meta_json={"generation_mode": "deterministic", "gen_error": empty.gen_error},
             ))
             db.commit()
             return
 
-        context = build_context(passages, payload.question, history)
         try:
             raw, gen = await asyncio.to_thread(
                 generate_grounded, passages, payload.question, history, payload.model
@@ -170,9 +178,6 @@ async def _stream_chat(db: DBSession, conv: Conversation, user: User, payload: C
             yield fmt("notice", {"text": gen.generation_notice})
         for tok in clean.split(" "):
             yield fmt("delta", {"text": tok + " "})
-        yield fmt("done", {"evidence_sufficient": sufficient, "answer": clean, "citations": citations,
-                           "generation_mode": gen.generation_mode, "generation_model": gen.generation_model,
-                           "generation_notice": gen.generation_notice})
         am = Message(
             conversation_id=conv.id, role="assistant", content=clean,
             citations_json=citations, evidence_sufficient=sufficient,
@@ -191,6 +196,12 @@ async def _stream_chat(db: DBSession, conv: Conversation, user: User, payload: C
         if conv.title in ("", "New conversation"):
             conv.title = payload.question[:120]
         db.commit()
+        # Persist before signalling completion so the client gets the message
+        # id (feedback/retry controls) and never sees a "done" the server
+        # failed to store.
+        yield fmt("done", {"evidence_sufficient": sufficient, "answer": clean, "citations": citations,
+                           "generation_mode": gen.generation_mode, "generation_model": gen.generation_model,
+                           "generation_notice": gen.generation_notice, "message_id": am.id})
     except ProviderError as e:
         yield fmt("error", {"detail": str(e)})
         db.rollback()

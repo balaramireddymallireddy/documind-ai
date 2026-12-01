@@ -23,6 +23,7 @@ export default function Evaluation() {
     mutationFn: () => api.post<EvalRun>("/api/v1/evaluation/runs"),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["eval-runs"] }),
   });
+  const runError = run.isError ? ((run.error as Error)?.message ?? "Evaluation failed") : "";
 
   const latest = runs.data?.[0];
 
@@ -38,6 +39,7 @@ export default function Evaluation() {
         }
       />
 
+      {runError && <p role="alert" className="mb-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{runError}</p>}
       {runs.isLoading && <Spinner />}
       {!latest && !runs.isLoading && (
         <EmptyState

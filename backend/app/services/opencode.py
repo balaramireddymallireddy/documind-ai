@@ -99,7 +99,10 @@ class OpenCodeClient:
     # ---------------------------------------------------------------- generation
     def generate(self, provider_id: str, model_id: str, system: str, user: str,
                  agent: str = "build") -> GenerationResult:
-        sess = self._request("POST", "/api/session", {"agent": agent, "model": {"providerID": provider_id, "id": model_id}})
+        # The headless server's documented API is POST /session (the v2
+        # browser API lives under /api and is not what `opencode serve`
+        # exposes for generation). Model/agent belong on the message call.
+        sess = self._request("POST", "/session", {"title": "DocuMind answer"})
         sid = sess.get("data", sess).get("id")
         if not sid:
             raise OpenCodeError("OpenCode did not return a session id")

@@ -27,6 +27,7 @@ def register(payload: RegisterIn, request: Request, db: DBSession = Depends(get_
         display_name=payload.display_name[:120],
     )
     db.add(user)
+    db.flush()  # assign the generated id before linking the audit event
     db.add(AuditEvent(user_id=user.id, event="register"))
     try:
         db.commit()

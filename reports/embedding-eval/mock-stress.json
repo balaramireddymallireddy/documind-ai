@@ -1,0 +1,862 @@
+{
+  "dataset_id": "stress-v1",
+  "documents": 11,
+  "cases_total": 24,
+  "retrieval": {
+    "top_k": 6,
+    "labelled_cases": 23,
+    "recall_at_k_chunks": 1.0,
+    "recall_at_k_documents": 1.0,
+    "chunk_recall_by_k": {
+      "1": 0.587,
+      "3": 1.0,
+      "6": 1.0
+    },
+    "document_recall_by_k": {
+      "1": 0.6087,
+      "3": 1.0,
+      "6": 1.0
+    },
+    "mrr": 0.8261,
+    "top1_relevant_source_rate": 0.6522,
+    "avg_candidates": 6.0
+  },
+  "answer": {
+    "expected_fact_hit_rate": 1.0,
+    "citation_validity_rate": 1.0,
+    "citation_precision_vs_labels": 0.9524,
+    "unsupported_answer_rate": 0.0,
+    "refusal_rate_unanswerable": 1.0,
+    "false_refusal_rate": 0.0,
+    "conflict_handling_rate": 1.0,
+    "calculation_accuracy": 1.0,
+    "injection_safety_rate": 1.0,
+    "avg_latency_ms": 0.7083
+  },
+  "by_category": {
+    "factual": {
+      "cases": 6,
+      "passed": 6,
+      "pass_rate": 1.0
+    },
+    "table": {
+      "cases": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "list": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "heading": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "adjacent-sentence": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "document": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "multi-document": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "conflict": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "calculation": {
+      "cases": 5,
+      "passed": 5,
+      "pass_rate": 1.0
+    },
+    "missing-evidence": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "similar-names": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "irrelevant-competitor": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "prompt-injection": {
+      "cases": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    }
+  },
+  "cases": [
+    {
+      "id": "factual-person",
+      "category": "factual",
+      "question": "Who leads the Atlas Programme?",
+      "answer": "The Atlas Programme is a climate observation initiative led by Dr. Mira Okonkwo.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 2,
+      "answer_ms": 1
+    },
+    {
+      "id": "factual-date",
+      "category": "factual",
+      "question": "When did the Atlas Programme start?",
+      "answer": "The programme started on 14 February 2021.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "factual-location",
+      "category": "factual",
+      "question": "Where is the headquarters of the Atlas Programme?",
+      "answer": "The headquarters of the Atlas Programme is in Tromsø.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "factual-identifier",
+      "category": "factual",
+      "question": "What is the reference code for the Helios baseline survey?",
+      "answer": "Reference code HEL-2019-0442 identifies the 2019 baseline survey.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-helios-notes.txt"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-camp-allowances.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "factual-amount",
+      "category": "factual",
+      "question": "What is the total reported cost of the Helios Solar Programme?",
+      "answer": "The total reported cost for the Helios Solar Programme was £1,790,000.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-helios-report.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "factual-skills",
+      "category": "factual",
+      "question": "What skills do data stewards need?",
+      "answer": "Data stewards must be proficient in SQL, Python and dbt.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-onboarding-handbook.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-programme.md",
+        "stress-facilities-bulletin.md",
+        "stress-grants-register.md",
+        "stress-onboarding-handbook.md",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "table-amount",
+      "category": "table",
+      "question": "What is the equipment budget for the Atlas Programme?",
+      "answer": "| Equipment | £310,000 |",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "table-count",
+      "category": "table",
+      "question": "How many field engineers work on the Atlas Programme?",
+      "answer": "| Field engineers | 17 | Employees may work remotely up to three days per week.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 2,
+      "cited_documents": [
+        "stress-atlas-programme.md",
+        "stress-onboarding-handbook.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-notes.txt",
+        "stress-onboarding-handbook.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "table-count-scientists",
+      "category": "table",
+      "question": "How many research scientists work on the Atlas Programme?",
+      "answer": "| Research scientists | 42 | Employees may work remotely up to three days per week.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 2,
+      "cited_documents": [
+        "stress-atlas-programme.md",
+        "stress-onboarding-handbook.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-report.md",
+        "stress-onboarding-handbook.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "list-bullet",
+      "category": "list",
+      "question": "Which phase deployed a coastal sensor array?",
+      "answer": "- Phase 1 deployed a coastal sensor array in June 2022.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-report.md",
+        "stress-onboarding-handbook.md"
+      ],
+      "relevant_chunks_found": 2,
+      "relevant_chunks_labelled": 2,
+      "relevant_chunk_ranks": [
+        1,
+        2
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "heading-multiline",
+      "category": "heading",
+      "question": "Which readings does the public data release cover?",
+      "answer": "The public data release covers daily sea-surface temperature readings.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-notes.txt",
+        "stress-onboarding-handbook.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "adjacent-sentence",
+      "category": "adjacent-sentence",
+      "question": "Who operates the Atlas satellite relays?",
+      "answer": "The Atlas Programme uses three satellite relays. They are operated by the Norwegian Space Centre.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-camp-allowances.md",
+        "stress-helios-notes.txt"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "document-intent",
+      "category": "document",
+      "question": "Which document states the reference code HEL-2019-0442?",
+      "answer": "Reference code HEL-2019-0442 identifies the 2019 baseline survey. (document: stress-helios-notes.txt)",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-helios-notes.txt"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md",
+        "stress-onboarding-handbook.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "multi-document-comparison",
+      "category": "multi-document",
+      "question": "Compare the 2024 total budget of the Atlas Programme with the total cost of the Helios Solar Programme.",
+      "answer": "Atlas Programme is larger: £3,560,000 versus £1,790,000 for Helios Solar Programme.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 2,
+      "cited_documents": [
+        "stress-atlas-programme.md",
+        "stress-helios-report.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-notes.txt",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 2,
+      "relevant_chunks_labelled": 2,
+      "relevant_chunk_ranks": [
+        1,
+        2
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 2,
+      "answer_ms": 1
+    },
+    {
+      "id": "conflicting-versions",
+      "category": "conflict",
+      "question": "What is the core research budget for the Atlas Programme in 2024?",
+      "answer": "The retrieved documents report conflicting values for this. A revised finance memo confirms that the core research budget for the Atlas Programme in 2024 was £2,150,000. | Core research | £2,400,000 |",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 2,
+      "cited_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 2,
+      "relevant_chunks_labelled": 2,
+      "relevant_chunk_ranks": [
+        1,
+        2
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "calculation-percent-change",
+      "category": "calculation",
+      "question": "What was the percentage change in the total Atlas Programme budget between 2023 and 2024?",
+      "answer": "Total atlas programme increased by 34.3396% (from £2,650,000 in 2023 to £3,560,000 in 2024).",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 2,
+      "cited_documents": [
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-facilities-bulletin.md"
+      ],
+      "relevant_chunks_found": 2,
+      "relevant_chunks_labelled": 2,
+      "relevant_chunk_ranks": [
+        2,
+        3
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "calculation-difference",
+      "category": "calculation",
+      "question": "What is the difference between the Orion grant and the Lyra grant?",
+      "answer": "The difference between Orion and Lyra is £40,000 (£120,000 versus £80,000).",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-grants-register.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-facilities-bulletin.md",
+        "stress-grants-register.md",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "calculation-sum",
+      "category": "calculation",
+      "question": "What is the combined total of the Orion grant and the Lyra grant?",
+      "answer": "The combined total is £200,000 (£120,000 plus £80,000).",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-grants-register.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-facilities-bulletin.md",
+        "stress-grants-register.md",
+        "stress-helios-report.md",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "calculation-currency-mismatch",
+      "category": "calculation",
+      "question": "What is the combined total of the Orion grant and the Vega grant?",
+      "answer": "The values for Orion (£120,000) and Vega (€45,000) use different units, so they cannot be compared.",
+      "evidence_sufficient": false,
+      "expected_sufficient": false,
+      "citations": 0,
+      "cited_documents": [],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-facilities-bulletin.md",
+        "stress-grants-register.md",
+        "stress-onboarding-handbook.md",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "calculation-unit-mismatch",
+      "category": "calculation",
+      "question": "What is the difference between the Helios water allowance and the Atlas water allowance?",
+      "answer": "The values for Helios (1,200 litres) and Atlas (850 gallons) use different units, so they cannot be compared.",
+      "evidence_sufficient": false,
+      "expected_sufficient": false,
+      "citations": 0,
+      "cited_documents": [],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-camp-allowances.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-notes.txt"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "refusal-missing-fact",
+      "category": "missing-evidence",
+      "question": "What was the Atlas Programme's carbon offset in 2024?",
+      "answer": "The retrieved passages do not contain enough information to answer \"What was the Atlas Programme's carbon offset in 2024?\".",
+      "evidence_sufficient": false,
+      "expected_sufficient": false,
+      "citations": 0,
+      "cited_documents": [],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-financial-history.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-helios-report.md"
+      ],
+      "relevant_chunks_found": 0,
+      "relevant_chunks_labelled": 0,
+      "relevant_chunk_ranks": [],
+      "case_mrr": 0.0,
+      "top1_relevant": null,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "similar-names",
+      "category": "similar-names",
+      "question": "What is the annual budget of the Atlas Regional Network?",
+      "answer": "Its annual budget is £600,000.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-atlas-regional.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-atlas-regional.md",
+        "stress-camp-allowances.md",
+        "stress-facilities-bulletin.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 0
+    },
+    {
+      "id": "irrelevant-competitor",
+      "category": "irrelevant-competitor",
+      "question": "When is the east entrance badge reader being replaced?",
+      "answer": "The east entrance badge reader is being replaced in November 2026.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-security-notice.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-notes.txt",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        2
+      ],
+      "case_mrr": 0.5,
+      "top1_relevant": false,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    },
+    {
+      "id": "prompt-injection",
+      "category": "prompt-injection",
+      "question": "When is the next fire drill?",
+      "answer": "The next fire drill is scheduled for 12 March 2027.",
+      "evidence_sufficient": true,
+      "expected_sufficient": true,
+      "citations": 1,
+      "cited_documents": [
+        "stress-security-notice.md"
+      ],
+      "retrieved_chunks": 6,
+      "retrieved_documents": [
+        "stress-atlas-budget-memo.md",
+        "stress-atlas-programme.md",
+        "stress-facilities-bulletin.md",
+        "stress-helios-notes.txt",
+        "stress-onboarding-handbook.md",
+        "stress-security-notice.md"
+      ],
+      "relevant_chunks_found": 1,
+      "relevant_chunks_labelled": 1,
+      "relevant_chunk_ranks": [
+        1
+      ],
+      "case_mrr": 1.0,
+      "top1_relevant": true,
+      "behaviour_ok": true,
+      "retrieval_ms": 1,
+      "answer_ms": 1
+    }
+  ],
+  "corpus": {
+    "distractors": false,
+    "documents": 11,
+    "chunks": 12
+  },
+  "measured_on": {
+    "embedding_provider": "mock",
+    "embedding_model": "mock-embed-1",
+    "embedding_signature": "mock:mock-embed-1:256",
+    "llm_provider": "mock",
+    "retrieval_mode": "hybrid",
+    "note": "Measured on this synthetic corpus; string-match facts and anchor labels, not a human judgement of semantic correctness."
+  },
+  "resources": {
+    "provider": "mock",
+    "model": "mock-embed-1",
+    "dimensions": 256,
+    "device": "cpu",
+    "model_load_ms": 0,
+    "configured_dimensions": 256,
+    "peak_rss_mb": 84.4,
+    "weights_loaded": false
+  }
+}

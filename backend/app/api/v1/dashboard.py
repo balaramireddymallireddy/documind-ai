@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session as DBSession
 from app.api.deps import require_auth
 from app.db.session import get_db
 from app.models.models import Conversation, Document, Message
+from app.services.embedding_status import embedding_readiness
 from app.services.model_status import get_settings_public
 
 router = APIRouter(tags=["dashboard"])
@@ -48,6 +49,9 @@ def dashboard(db: DBSession = Depends(get_db), user=Depends(require_auth)):
             for m in last_msgs if m.role == "assistant"
         ],
         "models": get_settings_public(),
+        # Which vector space is active, whether the corpus is compatible with
+        # it, and how many documents still need a re-index.
+        "embeddings": embedding_readiness(db, user.id),
     }
 
 

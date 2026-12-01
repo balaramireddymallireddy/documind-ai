@@ -1,0 +1,26 @@
+
+  VITE v5.4.21  ready in 111 ms
+
+  ➜  Local:   http://127.0.0.1:5174/
+7:54:28 PM [vite] page reload src/pages/Chat.test.tsx
+7:56:28 PM [vite] hmr update /src/pages/Documents.tsx, /src/index.css
+7:56:28 PM [vite] hmr update /src/pages/Evaluation.tsx, /src/index.css
+7:56:39 PM [vite] hmr update /src/pages/Landing.tsx, /src/index.css
+7:57:02 PM [vite] hmr update /src/pages/Chat.tsx, /src/index.css
+8:02:52 PM [vite] hmr update /src/pages/Settings.tsx, /src/index.css
+9:56:09 PM [vite] page reload src/pages/Chat.test.tsx
+9:56:36 PM [vite] page reload src/test/setup.ts
+9:56:40 PM [vite] page reload src/test/setup.ts
+12:52:47 AM [vite] page reload src/lib/types.ts
+12:52:53 AM [vite] page reload src/lib/types.ts
+12:53:10 AM [vite] hmr update /src/components/ui.tsx, /src/index.css
+12:53:42 AM [vite] hmr update /src/pages/Documents.tsx, /src/index.css
+12:54:04 AM [vite] hmr update /src/pages/Documents.tsx, /src/index.css
+12:54:30 AM [vite] hmr update /src/pages/Dashboard.tsx, /src/index.css
+8:41:50 AM [vite] page reload src/lib/types.ts
+8:43:29 AM [vite] hmr update /src/pages/Documents.tsx, /src/index.css
+8:43:46 AM [vite] hmr update /src/pages/Documents.tsx, /src/index.css
+8:44:03 AM [vite] hmr update /src/components/ui.tsx, /src/index.css
+8:44:15 AM [vite] hmr update /src/pages/Dashboard.tsx, /src/index.css
+8:45:05 AM [vite] page reload src/pages/Documents.test.tsx
+8:45:49 AM [vite] hmr update /src/pages/Documents.tsx, /src/index.css

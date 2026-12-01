@@ -1,7 +1,7 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session as DBSession
 
-from app.api.deps import require_auth
+from app.api.deps import check_rate_limit, require_auth
 from app.db.session import get_db
 from app.evaluation.framework import load_dataset, run_evaluation
 from app.models.models import EvaluationRun
@@ -11,9 +11,10 @@ router = APIRouter(prefix="/evaluation", tags=["evaluation"])
 
 
 @router.post("/runs", status_code=202)
-def start_run(request_check=None, db: DBSession = Depends(get_db), user=Depends(require_auth)):
-    # Evaluation is synchronous but bounded: it runs a small authored dataset
-    # through the real pipeline. Rate-limited at the app level via auth.
+def start_run(request: Request, db: DBSession = Depends(get_db), user=Depends(require_auth)):
+    # Evaluation is synchronous and re-seeds/re-embeds the authored dataset, so
+    # repeated calls are bounded by a dedicated per-client rate limit.
+    check_rate_limit(request, "evaluation")
     run = run_evaluation(db, user.id)
     return _run_out(run)
 

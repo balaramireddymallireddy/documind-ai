@@ -10,8 +10,15 @@ from dataclasses import dataclass, field
 from sqlalchemy.orm import Session as DBSession
 
 from app.core.config import get_settings
-from app.rag.providers import ProviderError, chat_completion, _mock_answer
-from app.rag.retrieval import retrieve
+from app.rag.deterministic import generate_deterministic_answer
+from app.rag.providers import (
+    ProviderError,
+    chat_completion,
+    embedding_identity,
+    safe_embedding_label,
+    safe_signature_label,
+)
+from app.rag.retrieval import incompatible_embedding_models, retrieve
 
 SYSTEM_PROMPT = """You are DocuMind AI, a document question-answering assistant.
 
@@ -130,30 +137,35 @@ def build_context(passages: list[Passage], question: str, history: list[dict] | 
 
 
 CITE_RE = re.compile(r"\[src:(\d+)\]")
+#: Anything that is shaped like a source marker but is not the canonical
+#: single-id form: "[src:1,2]", "[src: ]", "[source:3]", "[SRC:1]". These
+#: are never content: a model that emits one has produced a malformed
+#: citation, so the marker is removed from the displayed text instead of
+#: being shown to the reader as if it were a reference.
+MARKER_RE = re.compile(r"\[\s*(?:src|source)s?\s*:[^\]]*\]", re.I)
 
 
 def validate_citations(answer: str, passages: list[Passage]) -> tuple[list[dict], bool, str]:
     """Validate the LLM's citation ids against actually-retrieved passages.
 
-    Invalid ids are stripped from the displayed answer; a sufficiency marker
-    from the model is normalised into structured fields.
+    Only ids that resolve to a retrieved passage become citations; every
+    marker (valid, duplicate, invalid or malformed) is removed from the
+    displayed answer, whose sources are shown separately. A sufficiency
+    marker from the model is normalised into structured fields.
     """
     valid = {p.src_index for p in passages}
-    used, missing = [], set()
+    used: list[int] = []
     idx_to_passage = {p.src_index: p for p in passages}
     for m in CITE_RE.finditer(answer):
         i = int(m.group(1))
-        if i in valid:
-            if i not in used:
-                used.append(i)
-        else:
-            missing.add(i)
-    clean = re.sub(r"\[src:(?:\d+)\]", "", answer)
-    clean = re.sub(r"\[src:\d+\]", "", answer)  # idempotent
+        if i in valid and i not in used:
+            used.append(i)
+    clean = MARKER_RE.sub("", answer)
     clean = clean.replace("ANSWER_INSUFFICIENT_EVIDENCE:", "").strip()
-    sufficient = not answer.startswith("ANSWER_INSUFFICIENT_EVIDENCE")
-    for i in sorted(missing):
-        clean = clean.replace(f"[src:{i}]", "")
+    # Removing an inline marker can leave a space before punctuation.
+    clean = re.sub(r"[ \t]{2,}", " ", clean)
+    clean = re.sub(r"\s+([.,;:!?])", r"\1", clean).strip()
+    sufficient = not answer.lstrip().startswith("ANSWER_INSUFFICIENT_EVIDENCE")
     citations = []
     for i in used:
         p = idx_to_passage[i]
@@ -190,6 +202,15 @@ def _new_result(passages, mode, t0, **kw) -> RagResult:
     )
 
 
+def deterministic_answer(passages: list[Passage], question: str) -> str:
+    """Grounded answer produced without a model, from the same passages.
+
+    Returns the answer text with ``[src:N]`` markers, so the caller can run
+    the ordinary citation validation over it.
+    """
+    return generate_deterministic_answer(passages, question).answer
+
+
 def generate_grounded(passages: list[Passage], question: str, history: list[dict] | None,
                       model_pref: str = "auto") -> tuple[str, RagResult]:
     """Run grounded generation over already-retrieved passages.
@@ -201,12 +222,23 @@ def generate_grounded(passages: list[Passage], question: str, history: list[dict
     s = get_settings()
     mode = s.retrieval_mode
     context = build_context(passages, question, history)
-    deterministic = lambda notice="": _mock_answer(context)
+    deterministic = lambda notice="": deterministic_answer(passages, question)
 
     def openai_gen() -> tuple[str, RagResult]:
         raw = chat_completion(SYSTEM_PROMPT, context)
         if not raw:
             raise ProviderError("Empty answer from provider")
+        # Grounding gate, mirroring the OpenCode path: an answer that neither
+        # refuses nor cites a retrieved source must not be presented as a
+        # grounded AI answer. Fall back to deterministic extraction instead.
+        citations, _, _ = validate_citations(raw, passages)
+        if not raw.lstrip().startswith("ANSWER_INSUFFICIENT_EVIDENCE") and not citations:
+            return deterministic(), _new_result(
+                passages, mode, t0, generation_mode="fallback",
+                generation_model=s.llm_model,
+                generation_notice="The AI answer cited no retrieved source; "
+                                  "used built-in deterministic extraction.",
+            )
         return raw, _new_result(passages, mode, t0, generation_mode="ai",
                                 generation_model=s.llm_model)
 
@@ -214,17 +246,17 @@ def generate_grounded(passages: list[Passage], question: str, history: list[dict
         return deterministic(), _new_result(passages, mode, t0, generation_mode="deterministic")
 
     if s.llm_provider == "opencode":
-        return _generate_opencode(passages, mode, t0, context, model_pref)
+        return _generate_opencode(passages, mode, t0, context, model_pref, question)
     if s.llm_provider == "mock" or model_pref == "deterministic":
         return mock_gen()
     return openai_gen()
 
 
-def _generate_opencode(passages, mode, t0, context, model_pref):
+def _generate_opencode(passages, mode, t0, context, model_pref, question=""):
     from app.services import opencode as oc
 
     s = get_settings()
-    deterministic = lambda: _mock_answer(context)
+    deterministic = lambda: deterministic_answer(passages, question)
     fallback = lambda mid: (deterministic(), _new_result(
         passages, mode, t0, generation_mode="fallback", generation_model=mid,
         generation_notice="The selected AI model could not generate an answer; "
@@ -270,7 +302,9 @@ def _generate_opencode(passages, mode, t0, context, model_pref):
         raw, res = fallback(model_id)
         return raw, res
     citations, _, _ = validate_citations(result.text, passages)
-    if not result.text.startswith("ANSWER_INSUFFICIENT_EVIDENCE") and not citations:
+    # A refusal is respected even when the model prefixes it with whitespace;
+    # otherwise it would be misread as an uncited answer and replaced.
+    if not result.text.lstrip().startswith("ANSWER_INSUFFICIENT_EVIDENCE") and not citations:
         # grounding validation failed: answer cites nothing valid -> fallback
         raw, res = fallback(model_id)
         return raw, res
@@ -289,6 +323,54 @@ def resolve_auto(models, default_model: str, allowed: list[str]):
     return None
 
 
+def no_evidence_answer(
+    db: DBSession,
+    user_id: str,
+    collection_ids: list[str] | None,
+    document_ids: list[str] | None,
+    mode: str,
+    t0: float,
+) -> RagResult:
+    """The answer when retrieval found nothing.
+
+    Distinguishes "nothing relevant" from "the index was built with another
+    embedding model": the second case is actionable (re-index) and must never
+    be presented as if the documents simply lacked the fact, nor silently
+    answered with a different (e.g. mock) embedder.
+    """
+    stale = incompatible_embedding_models(db, user_id, collection_ids, document_ids)
+    if stale:
+        identity = embedding_identity()
+        current = safe_embedding_label(
+            identity.provider, identity.model, identity.dimensions
+        )
+        # Safe labels only: a raw OpenAI-compatible signature carries the
+        # gateway URL, which a document owner must not learn from a chat reply.
+        answer = (
+            "These documents were indexed with a different embedding model ("
+            + ", ".join(safe_signature_label(s) for s in stale)
+            + f"). Re-index them to search them with the current model ({current})."
+        )
+        return RagResult(
+            answer=answer,
+            citations=[],
+            passages=[],
+            evidence_sufficient=False,
+            retriever_mode=mode,
+            duration_ms=int((time.monotonic() - t0) * 1000),
+            gen_error="embedding_model_mismatch",
+        )
+    return RagResult(
+        answer="Confidence: insufficient evidence.",
+        citations=[],
+        passages=[],
+        evidence_sufficient=False,
+        retriever_mode=mode,
+        duration_ms=int((time.monotonic() - t0) * 1000),
+        gen_error="no_retrieval",
+    )
+
+
 def answer_question(
     db: DBSession,
     user_id: str,
@@ -302,21 +384,13 @@ def answer_question(
     passages = build_passages(db, user_id, question, collection_ids, document_ids)
     mode = get_settings().retrieval_mode
     if not passages:
-        return RagResult(
-            answer="Confidence: insufficient evidence.",
-            citations=[],
-            passages=[],
-            evidence_sufficient=False,
-            retriever_mode=mode,
-            duration_ms=int((time.monotonic() - t0) * 1000),
-            gen_error="no_retrieval",
-        )
+        return no_evidence_answer(db, user_id, collection_ids, document_ids, mode, t0)
     try:
         raw, gen = generate_grounded(passages, question, history, model_pref)
     except ProviderError as e:
         return RagResult(
             answer="Confidence: generation unavailable.",
-            citations=[validate_citations("")[0]],
+            citations=[],
             passages=[],
             evidence_sufficient=False,
             retriever_mode=mode,

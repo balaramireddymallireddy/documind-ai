@@ -43,6 +43,48 @@ class UserOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class EmbeddingSpaceOut(BaseModel):
+    """A vector space, described without credentials or endpoint URLs."""
+
+    provider: str | None = None
+    model: str | None = None
+    dimensions: int | None = None
+    label: str
+    # Stable digests: enough to tell two spaces apart, not enough to reveal
+    # which host serves them.
+    fingerprint: str = ""
+    endpoint_fingerprint: str = ""
+
+
+class EmbeddingJobOut(BaseModel):
+    id: str
+    status: str  # queued | running | done | failed
+    attempt: int = 1
+    error: str = ""
+    duration_ms: int = 0
+    created_at: str | None = None
+
+
+class EmbeddingHealthOut(BaseModel):
+    """Per-document embedding health: state, reason and the next action."""
+
+    state: str  # current | stale | pending | queued | processing | reindexing | missing | failed
+    compatible: bool
+    ready_for_retrieval: bool
+    reason: str
+    recommended_action: str  # none | wait | reindex | reprocess
+    active: EmbeddingSpaceOut
+    stored: EmbeddingSpaceOut | None = None
+    job: EmbeddingJobOut | None = None
+
+
+class ReindexStartedOut(BaseModel):
+    document_id: str
+    job_id: str
+    job_status: str
+    embedding: EmbeddingHealthOut
+
+
 class DocumentOut(BaseModel):
     id: str
     original_filename: str
@@ -54,6 +96,13 @@ class DocumentOut(BaseModel):
     status: str
     error_message: str
     chunk_count: int
+    # Document-level embedding health: which vector space the stored vectors
+    # belong to, whether that is the active one, and what to do about it. The
+    # raw signature is never returned (it can carry the provider endpoint).
+    embedding: EmbeddingHealthOut
+    # Coarse index state: current | stale | pending | queued | processing |
+    # reindexing | missing | failed.
+    index_state: str = "current"
     collection_ids: list[str] = []
     created_at: str | None = None
 

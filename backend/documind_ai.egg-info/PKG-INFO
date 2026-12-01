@@ -1,0 +1,24 @@
+Metadata-Version: 2.4
+Name: documind-ai
+Version: 1.0.0
+Summary: RAG document question-answering platform with grounded answers and citations
+Requires-Python: >=3.10
+Requires-Dist: fastapi
+Requires-Dist: uvicorn[standard]
+Requires-Dist: sqlalchemy>=2
+Requires-Dist: psycopg[binary]
+Requires-Dist: pydantic
+Requires-Dist: pydantic-settings
+Requires-Dist: pyjwt
+Requires-Dist: passlib[bcrypt]
+Requires-Dist: python-multipart
+Requires-Dist: alembic
+Requires-Dist: pypdf
+Requires-Dist: python-docx
+Requires-Dist: numpy
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Requires-Dist: httpx; extra == "dev"
+Requires-Dist: ruff; extra == "dev"
+Provides-Extra: embeddings
+Requires-Dist: sentence-transformers<6,>=3.0; extra == "embeddings"

@@ -1,8 +1,31 @@
 export interface User { id: string; email: string; display_name: string }
+export type IndexState =
+  | "current" | "stale" | "pending" | "queued" | "processing"
+  | "reindexing" | "missing" | "failed";
+export type RecommendedAction = "none" | "wait" | "reindex" | "reprocess";
+/** A vector space, described without credentials or endpoint URLs. */
+export interface EmbeddingSpace {
+  provider: string | null; model: string | null; dimensions: number | null;
+  label: string; fingerprint: string; endpoint_fingerprint: string;
+}
+export interface EmbeddingJob {
+  id: string; status: "queued" | "running" | "done" | "failed";
+  attempt: number; error: string; duration_ms: number; created_at: string | null;
+}
+/** Per-document embedding health: state, reason and the next action. */
+export interface DocumentEmbeddingHealth {
+  state: IndexState; compatible: boolean; ready_for_retrieval: boolean;
+  reason: string; recommended_action: RecommendedAction;
+  active: EmbeddingSpace; stored: EmbeddingSpace | null; job: EmbeddingJob | null;
+}
 export interface Document {
   id: string; original_filename: string; file_ext: string; file_size: number;
   page_count: number | null; status: "uploaded" | "processing" | "indexed" | "failed";
   error_message: string; chunk_count: number; collection_ids: string[]; created_at: string | null;
+  embedding: DocumentEmbeddingHealth;
+  // "stale" means the document is indexed with a different embedding model and
+  // cannot be searched until it is re-indexed.
+  index_state?: IndexState;
 }
 export interface Collection { id: string; name: string; description: string; document_count: number }
 export interface Citation {
@@ -21,6 +44,31 @@ export interface DashboardPayload {
   recent_conversations: { id: string; title: string; updated_at: string }[];
   recent_answers: { conversation_id: string; created_at: string; snippet: string; evidence_sufficient: boolean }[];
   models: ModelStatus;
+  embeddings: EmbeddingStatus;
+}
+export interface EmbeddingIdentity {
+  provider: string; model: string; dimensions: number;
+  // Safe summary + opaque digest: the raw signature (which can contain the
+  // provider endpoint) is never sent to the browser.
+  label: string; fingerprint: string;
+  model_available: boolean; model_detail: string; is_mock: boolean;
+}
+export interface EmbeddingCorpus {
+  documents_total: number; documents_current: number; documents_stale: number;
+  documents_missing: number; documents_pending: number; documents_processing: number;
+  documents_failed: number; documents_other: number; documents_needing_reindex: number;
+  stored_signatures: Record<string, number>;
+}
+export interface EmbeddingStatus {
+  ready: boolean; reasons: string[];
+  identity: EmbeddingIdentity;
+  corpus: EmbeddingCorpus;
+  stale_documents: { id: string; name: string; status: string; chunk_count: number;
+    stored_label: string; stored_fingerprint: string }[];
+}
+export interface ReindexStarted {
+  document_id: string; job_id: string; job_status: string;
+  embedding: DocumentEmbeddingHealth;
 }
 export interface ModelStatus {
   llm: { model: string; provider: string; configured: boolean; mode: string };

@@ -4,14 +4,14 @@ import { Logo } from "../components/Logo";
 
 const FEATURES = [
   { icon: FileSearch, title: "Semantic retrieval", body: "Upload PDFs, Markdown, DOCX and TXT documents. Every document is chunked and embedded for meaning-based search, not just keywords." },
-  { icon: Quote, title: "Grounded answers with citations", body: "Answers are generated only from retrieved passages, and every claim links back to the exact source text you can inspect." },
+  { icon: Quote, title: "Grounded answers with citations", body: "Answers are generated only from retrieved passages, and every answer lists the sources it drew from with the exact text you can inspect." },
   { icon: ShieldCheck, title: "Honest by design", body: "When your documents do not contain the answer, DocuMind says so instead of inventing one. Untrusted document text never runs as instructions." },
 ];
 
 const STEPS = [
   { n: 1, title: "Upload", body: "Drop documents into a private workspace. They are parsed, chunked with source metadata preserved, and embedded." },
   { n: 2, title: "Ask", body: "Type a question in chat. The system retrieves the most relevant passages for your own documents only." },
-  { n: 3, title: "Verify", body: "Read the answer with inline citations. Click any source to see the exact page or section it came from." },
+  { n: 3, title: "Verify", body: "Read the answer with its cited sources. Expand any source to see the exact page or section it came from." },
 ];
 
 export default function Landing() {

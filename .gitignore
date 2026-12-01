@@ -10,3 +10,7 @@ __pycache__/
 
 # TypeScript build cache
 *.tsbuildinfo
+
+# Local runtime data (logs, backups, scratch DBs)
+backend/.run/
+*.db

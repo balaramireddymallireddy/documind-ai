@@ -63,6 +63,9 @@ class Document(Base):
     status: Mapped[str] = mapped_column(String(20), default="uploaded", index=True)  # uploaded|processing|indexed|failed
     error_message: Mapped[str] = mapped_column(Text, default="")
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
+    # Signature (provider:model:dimensions) of the vectors currently stored for
+    # this document. NULL means it was indexed before signatures existed.
+    embedding_model: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
@@ -103,6 +106,9 @@ class DocumentChunk(Base):
     # On SQLite, vectors are stored as JSON lists; on PostgreSQL the pgvector
     # migration swaps this column for a vector(dims) column (see alembic).
     embedding_json: Mapped[list] = mapped_column(JSON, default=list)
+    # Vector-space identity of this chunk's embedding. Retrieval compares only
+    # chunks with the same signature as the configured provider.
+    embedding_model: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
     similarity: Mapped[float] = mapped_column(Float, default=0.0)  # populated at retrieval time
     token_estimate: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

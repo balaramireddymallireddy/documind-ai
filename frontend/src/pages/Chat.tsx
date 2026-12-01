@@ -1,10 +1,10 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api";
 import { Button, Card, StatusPill } from "../components/ui";
 import { ModelSelector, loadPref } from "../components/ModelSelector";
 import { Plus, Send, Copy, RefreshCcw, ThumbsUp, ThumbsDown, Quote, X } from "lucide-react";
-import type { Collection, Conversation, Citation, Message } from "../lib/types";
+import type { Conversation, Citation, Document, Message } from "../lib/types";
 
 interface ChatMsg {
   role: "user" | "assistant";
@@ -31,7 +31,18 @@ export default function Chat() {
   const endRef = useRef<HTMLDivElement>(null);
 
   const convs = useQuery({ queryKey: ["conversations"], queryFn: () => api.get<Conversation[]>("/api/v1/conversations") });
-  const cols = useQuery({ queryKey: ["collections"], queryFn: () => api.get<Collection[]>("/api/v1/collections") });
+  const docs = useQuery({
+    queryKey: ["documents", "indexed"],
+    queryFn: () => api.get<{ items: Document[]; total: number }>("/api/v1/documents?status=indexed&limit=100"),
+  });
+
+  // A scope document that was deleted (or failed re-indexing) is dropped back
+  // to "all documents" rather than silently querying an empty scope.
+  useEffect(() => {
+    if (!docFilter) return;
+    const items = docs.data?.items;
+    if (items && !items.some((d) => d.id === docFilter)) setDocFilter(null);
+  }, [docs.data, docFilter]);
 
   const loadConv = async (id: string) => {
     setConversationId(id);
@@ -69,6 +80,7 @@ export default function Chat() {
         let genNotice = "";
         let genMode: string | undefined;
         let genModel: string | undefined;
+        let messageId: string | undefined;
         let buffer = "";
         while (true) {
           const { done, value } = await reader.read();
@@ -83,12 +95,12 @@ export default function Chat() {
             if (ev.includes("event: metadata")) meta = data;
             if (ev.includes("event: notice")) genNotice = data.text;
             if (ev.includes("event: delta")) { answer += data.text; setMessages((m) => (m[m.length - 1]?.role === "assistant" ? [...m.slice(0, -1), { role: "assistant", content: answer }] : [...m, { role: "assistant", content: answer }])); }
-            if (ev.includes("event: done")) { citations = data.citations ?? []; sufficient = data.evidence_sufficient ?? true; genMode = data.generation_mode; genModel = data.generation_model; }
+            if (ev.includes("event: done")) { citations = data.citations ?? []; sufficient = data.evidence_sufficient ?? true; genMode = data.generation_mode; genModel = data.generation_model; messageId = data.message_id; }
             if (ev.includes("event: error")) { answer = "Generation failed: " + (data.detail ?? "unknown error"); }
           }
         }
         if (!conversationId && meta?.conversation_id) setConversationId(meta.conversation_id);
-        setMessages((m) => (m[m.length - 1]?.role === "assistant" ? [...m.slice(0, -1), { role: "assistant", content: answer, citations, sources: meta?.sources, evidence_sufficient: sufficient, generation_mode: genMode, generation_model: genModel, generation_notice: genNotice }] : [...m, { role: "assistant", content: answer, citations, sources: meta?.sources, evidence_sufficient: sufficient, generation_mode: genMode, generation_model: genModel, generation_notice: genNotice }]));
+        setMessages((m) => (m[m.length - 1]?.role === "assistant" ? [...m.slice(0, -1), { role: "assistant", content: answer, citations, sources: meta?.sources, evidence_sufficient: sufficient, generation_mode: genMode, generation_model: genModel, generation_notice: genNotice, id: messageId }] : [...m, { role: "assistant", content: answer, citations, sources: meta?.sources, evidence_sufficient: sufficient, generation_mode: genMode, generation_model: genModel, generation_notice: genNotice, id: messageId }]));
         qc.invalidateQueries({ queryKey: ["conversations"] });
       } else {
         const res = await api.post<Message & { conversation_id: string }>("/api/v1/chat", body);
@@ -125,7 +137,20 @@ export default function Chat() {
               </button>
             ))}
           </div>
-          <ModelSelector pref={modelPref} setPref={setModelPref} />
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Document scope"
+              value={docFilter ?? ""}
+              onChange={(e) => setDocFilter(e.target.value || null)}
+              className="max-w-[200px] truncate rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-xs text-ink-700 focus:border-brand-500 focus:outline-none"
+            >
+              <option value="">All indexed documents</option>
+              {(docs.data?.items ?? []).map((d) => (
+                <option key={d.id} value={d.id}>{d.original_filename}</option>
+              ))}
+            </select>
+            <ModelSelector pref={modelPref} setPref={setModelPref} />
+          </div>
         </div>
       </div>
 

@@ -21,6 +21,7 @@ def check_rate_limit(request: Request, bucket: str) -> None:
         "auth": s.rate_limit_per_minute,
         "upload": s.upload_rate_limit_per_minute,
         "chat": s.chat_rate_limit_per_minute,
+        "evaluation": s.evaluation_rate_limit_per_minute,
     }
     if not rate_limiter.check(bucket, key, limits.get(bucket, s.rate_limit_per_minute)):
         raise HTTPException(status_code=429, detail="Too many requests, slow down.")
